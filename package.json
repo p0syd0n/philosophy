@@ -1,0 +1,32 @@
+{
+  "name": "philosophy",
+  "version": "1.0.0",
+  "description": "workspace",
+  "keywords": [
+    "quant"
+  ],
+  "homepage": "https://github.com/p0syd0n/philosophy#readme",
+  "bugs": {
+    "url": "https://github.com/p0syd0n/philosophy/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/p0syd0n/philosophy.git"
+  },
+  "license": "ISC",
+  "author": "posydon",
+  "type": "module",
+  "main": "index.js",
+  "scripts": {
+    "test": "npm run test"
+  },
+  "dependencies": {
+    "better-sqlite3": "^12.6.2",
+    "chalk": "^5.6.2",
+    "dotenv": "^17.3.1",
+    "express": "^5.2.1",
+    "express-session": "^1.19.0",
+    "fs": "^0.0.1-security",
+    "js-yaml": "^4.1.1"
+  }
+}

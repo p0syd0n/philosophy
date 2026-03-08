@@ -1,0 +1,5 @@
+port: 8080
+database:
+  core_file: "./database/database.db"
+  schema_file: "./database/schema.sql"
+  backup_path: "./database/backups"
