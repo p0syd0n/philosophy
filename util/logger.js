@@ -12,6 +12,6 @@ export const createLogger = (meta) => {
     log:   (...args) => console.log(  tag(filename), chalk.white(...args)),
     yay:   (...args) => console.log(  tag(filename), chalk.greenBright(...args)),
     warn:  (...args) => console.warn( tag(filename), chalk.yellow(...args)),
-    error: (...args) => console.error(tag(filename), chalk.red(...args)),
+    err: (...args) => console.error(tag(filename), chalk.red(...args)),
   };
 };

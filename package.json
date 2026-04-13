@@ -21,12 +21,15 @@
     "test": "npm run test"
   },
   "dependencies": {
+    "argon2": "^0.44.0",
     "better-sqlite3": "^12.6.2",
     "chalk": "^5.6.2",
     "dotenv": "^17.3.1",
+    "ejs": "^5.0.1",
     "express": "^5.2.1",
     "express-session": "^1.19.0",
     "fs": "^0.0.1-security",
-    "js-yaml": "^4.1.1"
+    "js-yaml": "^4.1.1",
+    "node-argon2": "^1.0.0"
   }
 }
