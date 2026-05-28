@@ -1,5 +1,23 @@
 CREATE TABLE users (
-    id       SERIAL PRIMARY KEY,
+    id       INTEGER PRIMARY KEY,
     username VARCHAR(255) NOT NULL UNIQUE,
-    password VARCHAR(255) NOT NULL
+    password VARCHAR(255) NOT NULL,
+    time_created DATETIME DEFAULT CURRENT_TIMESTAMP,
 );
+
+CREATE TABLE models (
+    id INTEGER PRIMARY KEY,
+    name TEXT NOT NULL UNIQUE,
+    run TEXT NOT NULL,
+    logfile TEXT NOT NULL,
+    root TEXT NOT NULL,
+    time_created DATETIME DEFAULT CURRENT_TIMESTAMP,
+    time_updated DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+
+CREATE TRIGGER update_models_timestamp
+AFTER UPDATE ON models
+BEGIN
+    UPDATE models SET time_updated = CURRENT_TIMESTAMP WHERE id = NEW.id;
+END;

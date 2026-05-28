@@ -1,0 +1,132 @@
+<!-- Select Model Dialog -->
+<dialog id="selectModelDialog" class="model-dialog">
+  <div class="dialog-header">
+    <h2>Select a Model</h2>
+    <button onclick="selectModelDialog.close()" class="close-btn">✕</button>
+  </div>
+
+  <div class="search-sort-bar">
+    <input type="text" id="modelSearch" placeholder="Search by name..." oninput="renderModels()">
+    <select id="sortSelect" onchange="renderModels()">
+      <option value="created">Recently Created</option>
+      <option value="updated">Recently Updated</option>
+    </select>
+  </div>
+
+  <div class="models-list" id="modelsList"></div>
+
+  <div class="dialog-footer">
+    <button onclick="selectModelDialog.close()">Cancel</button>
+  </div>
+</dialog>
+
+<button onclick="selectModelDialog.showModal(); renderModels()">Select a Model</button>
+
+<hr>
+
+<!-- Register Model Dialog -->
+<dialog id="registerModelDialog" class="model-dialog">
+  <div class="dialog-header">
+    <h2>Register New Model</h2>
+    <button onclick="registerModelDialog.close()" class="close-btn">✕</button>
+  </div>
+
+  <form id="registerForm" action="/executeRegisterModel" method="POST">
+    <div class="form-group">
+      <label>Name</label>
+      <input type="text" id="modelName" name="name" placeholder="Auto-generated name" required>
+    </div>
+
+    <div class="form-group">
+      <label>Run Command / File</label>
+      <div class="input-with-btn">
+        <input type="text" id="runInput" name="run" placeholder="Enter command or select file..." required>
+        <button type="button" onclick="browseFile('runInput')">Browse File</button>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Log File</label>
+      <div class="input-with-btn">
+        <input type="text" id="logfileInput" name="logfile" placeholder="Select log file..." required>
+        <button type="button" onclick="browseFile('logfileInput')">Browse File</button>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Root Directory</label>
+      <div class="input-with-btn">
+        <input type="text" id="rootInput" name="root" placeholder="Select root directory..." required>
+        <button type="button" onclick="browseDirectory('rootInput')">Browse Directory</button>
+      </div>
+    </div>
+
+    <div class="dialog-footer">
+      <button type="button" onclick="registerModelDialog.close()">Cancel</button>
+      <button type="submit">Register Model</button>
+    </div>
+  </form>
+</dialog>
+
+<button onclick="document.getElementById('modelName').value = `model_${Date.now().toString(36)}`; registerModelDialog.showModal()">Register a Model</button>
+
+<script>
+  let models = <%- JSON.stringify(models) %>;
+
+
+  function renderModels() {
+    const search = document.getElementById('modelSearch').value.toLowerCase();
+    const sortKey = document.getElementById('sortSelect').value === 'created' ? 'time_created' : 'time_updated';
+
+    const filtered = models
+      .filter(m => m.name.toLowerCase().includes(search))
+      .sort((a, b) => new Date(b[sortKey]) - new Date(a[sortKey]));
+
+    document.getElementById('modelsList').innerHTML = filtered.map(m => `
+      <div class="model-item" ondblclick="window.location.href='/?model_id=${m.id}'">
+        <span class="model-id">#${m.id}</span>
+        <span class="model-name" onclick="editName(this, ${m.id}, event)">${m.name}</span>
+        <span class="model-root">${m.root}</span>
+      </div>
+    `).join('');
+  }
+
+  function editName(span, id, e) {
+    e.stopPropagation();
+    if (span.contentEditable === 'true') return;
+    const original = span.textContent;
+    span.contentEditable = true;
+    span.focus();
+
+    const commit = () => {
+      console.log("Commited")
+      span.contentEditable = false;
+      const newName = span.textContent.trim() || original;
+      span.textContent = newName;
+      if (newName !== original) {
+        fetch('/updateModelName', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id, name: newName })
+        }).then(data => {
+          console.log(data)
+          if (data.ok) models = models.map(m => m.id === id ? { ...m, name: newName } : m);
+        });
+        
+      }
+    };
+ 
+    span.onblur = commit;
+    span.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); span.blur(); } };
+  }
+
+  async function browseFile(inputId) {
+    const { path } = await fetch('/pickFile').then(r => r.json());
+    if (path) document.getElementById(inputId).value = path;
+  }
+
+  async function browseDirectory(inputId) {
+    const { path } = await fetch('/pickFolder').then(r => r.json());
+    if (path) document.getElementById(inputId).value = path;
+  }
+</script>

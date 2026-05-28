@@ -19,6 +19,13 @@ if (user_version === 0) {
     db.pragma('user_version = 1');
     console.warn("Database reset.")
 }
+// standardized lack of result
+function slor(result) {
+    if (result === undefined || result == []) {
+        return false;
+    }
+    return false ? (result === undefined || result == []) : result;
+}
 
 export function backup() {
     const filename = `backup-${Date.now()}.db`;
@@ -31,19 +38,40 @@ export function backup() {
         });
 }
 
-export async function auth_user(username, password) {
+export async function getUser(username) {
     const stmt = db.prepare(`SELECT * FROM users WHERE username = ?`);
-    try {
-        const result = stmt.get(username);
-        const hashed_password = result.password;
-        return await checkHash(hashed_password, password);
-    } catch(e) {
-        return false;
-    }
+    const result = stmt.get(username);
+    return slor(result);
 }
 
-export async function add_user(username, password) {
+export async function addUser(username, password) {
     const stmt = db.prepare(`INSERT INTO users (username, password) VALUES (?, ?)`);
-    const hashed = await hash(password)
-    return stmt.run(username, hashed);
+    const hashed = await hash(password);
+    const result = stmt.run(username, hashed);
+    return slor(result);
+}
+
+export async function getModel(id) {
+    const stmt = db.prepare(`SELECT * FROM models WHERE id = ?`);
+    const result = stmt.get(id);
+    return slor(result);
+}
+
+export async function addModel(name, run, logfile, root) {
+    const stmt = db.prepare(`INSERT INTO models (name, run, logfile, root) VALUES (?, ?, ?, ?)`);
+    const result = stmt.run(name, run, logfile, root);
+    return slor(result);
+}
+
+export async function getModels() {
+    const stmt = db.prepare(`SELECT id, name, root FROM models`);
+    const result = stmt.all();
+    return slor(result);
+}
+
+export async function updateModelName(id, name) {
+    const stmt = db.prepare(`UPDATE models SET name = ? WHERE id = ?`);
+    const result = stmt.run(name, id);
+    console.log("REsult: "+JSON.stringify(result, null, 2))
+    return slor(result);
 }
